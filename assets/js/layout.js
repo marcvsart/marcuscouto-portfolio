@@ -11,6 +11,7 @@
     ['/pesquisa/', '/en/research/'],
     ['/projetos/prensa-automata/', '/en/projects/prensa-automata/'],
     ['/projetos/zombiebasilisk/', '/en/projects/zombiebasilisk/'],
+    ['/projetos/agi/', '/en/projects/agi/'],
     ['/projetos/uol/', '/en/projects/uol/'],
     ['/projetos/elogroup/', '/en/projects/elogroup/'],
     ['/projetos/yahoo-finance/', '/en/projects/yahoo-finance/'],
