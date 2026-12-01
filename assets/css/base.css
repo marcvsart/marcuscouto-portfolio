@@ -107,6 +107,7 @@ main { display: block; }
 .intro-lead a { color: var(--accent); font-weight: 500; text-decoration: none; }
 .intro-lead a:hover { color: var(--accent-2); text-decoration: underline; text-underline-offset: 4px; }
 .lead-vision { color: var(--ink); font-size: clamp(1.2rem, 2vw, 1.45rem); font-weight: 400; line-height: 1.55; }
+.lead-edge { color: var(--accent); font-size: var(--fs-l); font-weight: 500; line-height: 1.6; }
 .lead-work { list-style: none; margin: var(--space-4) 0; padding: var(--space-3) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: grid; gap: var(--space-2); }
 .lead-work li { padding-left: 3ch; text-indent: -3ch; }
 .lead-work li::before { content: "├─ "; color: var(--rule); }
