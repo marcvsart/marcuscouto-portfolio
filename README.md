@@ -127,7 +127,7 @@ Cada número é um objeto com `valor` (número puro), `fonte` e `data` (`AAAA-MM
 
 A linha "atualizado em" usa a data mais recente do grupo. `AAAA-MM-DD` aparece como `DD/MM/AAAA`; `AAAA-MM` aparece como `mês/AAAA`.
 
-Uma GitHub Action pode sobrescrever o arquivo inteiro, desde que mantenha as chaves (`prensa_automata.edicoes_publicadas`, `zombiebasilisk.tiktok_visualizacoes` etc.). Basta atualizar `valor`, `fonte` e `data`. No HTML, cada número é um `<span data-numero="grupo.chave">`.
+Uma GitHub Action pode sobrescrever o arquivo inteiro, desde que mantenha as chaves (`zombiebasilisk.tiktok_visualizacoes`, `uol.historias_das_ruas_visualizacoes` etc.). Basta atualizar `valor`, `fonte` e `data`. No HTML, cada número é um `<span data-numero="grupo.chave">`.
 
 ### Adicionar um filme
 
