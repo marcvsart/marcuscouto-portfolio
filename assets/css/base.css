@@ -85,6 +85,10 @@ main { display: block; }
 .num { font-family: var(--font-num); font-weight: 900; }
 .text-link { display: inline-flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--accent); color: var(--accent); text-decoration: none; }
 .text-link:hover { color: var(--accent-2); }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); image-rendering: pixelated; background: #000; }
+.shots .shot-cover { grid-column: 1 / -1; max-width: 630px; }
+@media (max-width: 600px) { .shots { grid-template-columns: 1fr; } }
 .links-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-4); }
 
 /* ---- home ---- */

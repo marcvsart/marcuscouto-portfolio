@@ -9,6 +9,7 @@ Portfólio unificado de Marcus Couto (marcvs). Site estático no GitHub Pages: s
 /pesquisa/                      pesquisa/index.html
 /projetos/prensa-automata/      projetos/prensa-automata/index.html
 /projetos/zombiebasilisk/       projetos/zombiebasilisk/index.html
+/projetos/agi/                  projetos/agi/index.html  (jogo AGI: Robots Awake)
 /projetos/uol/                  projetos/uol/index.html
 /projetos/elogroup/             projetos/elogroup/index.html
 /projetos/yahoo-finance/        projetos/yahoo-finance/index.html
@@ -23,7 +24,7 @@ sistemas/*/, fale-comigo/, poetica/*/, arte/*/, en/art/*/
                                                   redirecionamentos dos endereços anteriores (os de arte levam ao marcvs.art)
 
 Versão em inglês (mesma estrutura, em /en/):
-/en/  /en/research/  /en/projects/{prensa-automata,zombiebasilisk,uol,elogroup,yahoo-finance,videocamp,journalism-and-media}/  /en/system/
+/en/  /en/research/  /en/projects/{prensa-automata,zombiebasilisk,agi,uol,elogroup,yahoo-finance,videocamp,journalism-and-media}/  /en/system/
 
 assets/css/tokens.css     tokens (cores, fontes, medidas): o único lugar com valores de cor
 assets/css/base.css       estrutura, textura, cabeçalho, rodapé, lombada, glitch dosado
@@ -43,6 +44,7 @@ assets/js/abertura.js     abertura da home: o título se decifra e ganha um glit
 assets/img/filmes/        frames da estante
 assets/img/pinturas/      pinturas em WebP e AVIF (os originais ficam fora do site)
 assets/img/og/            imagens de compartilhamento 1200×630, uma por página principal
+assets/img/agi/           capa e telas do jogo AGI: Robots Awake (as mesmas do itch.io)
 
 data/numeros.json         números das páginas
 
