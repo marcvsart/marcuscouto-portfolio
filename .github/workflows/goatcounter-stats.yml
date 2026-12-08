@@ -23,6 +23,9 @@ jobs:
           mkdir -p /tmp/out
           if [ -z "${GC_TOKEN:-}" ]; then echo "secret não encontrado" > /tmp/out/ERRO.txt; exit 0; fi
           now=$(date -u +%Y-%m-%dT%H:00:00Z)
+          today=$(date -u +%Y-%m-%dT00:00:00Z)
+          d7=$(date -u -d '7 days ago' +%Y-%m-%dT00:00:00Z)
+          d14=$(date -u -d '14 days ago' +%Y-%m-%dT00:00:00Z)
           d30=$(date -u -d '30 days ago' +%Y-%m-%dT00:00:00Z)
           d90=$(date -u -d '90 days ago' +%Y-%m-%dT00:00:00Z)
           all=2020-01-01T00:00:00Z
@@ -33,12 +36,13 @@ jobs:
           }
           get me "/me"
           get sites "/sites"
-          for w in d30 d90 all; do
-            s=${!w}
-            get "total_$w" "/stats/total?start=$s&end=$now"
-            get "hits_$w" "/stats/hits?start=$s&end=$now&limit=100&daily=true"
+          # w7 = últimos 7 dias completos; p7 = os 7 anteriores
+          for w in w7 p7 d30 d90 all; do
+            case $w in w7) s=$d7; e=$today;; p7) s=$d14; e=$d7;; *) s=${!w}; e=$now;; esac
+            get "total_$w" "/stats/total?start=$s&end=$e"
+            get "hits_$w" "/stats/hits?start=$s&end=$e&limit=100&daily=true"
             for p in toprefs locations browsers systems sizes languages campaigns; do
-              get "${p}_$w" "/stats/$p?start=$s&end=$now&limit=50"
+              get "${p}_$w" "/stats/$p?start=$s&end=$e&limit=50"
             done
           done
           date -u +%FT%TZ > /tmp/out/fetched_at.txt
