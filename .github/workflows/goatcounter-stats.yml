@@ -1,0 +1,56 @@
+# Puxa estatísticas do GoatCounter (marcvs.goatcounter.com) e grava o resultado
+# CRIPTOGRAFADO neste branch (o repo é público). Só a chave privada do Marcus abre.
+name: goatcounter-stats
+on:
+  push:
+    branches: [stats/goatcounter]
+    paths: [.github/workflows/goatcounter-stats.yml, .github/goatcounter/run]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: goatcounter-stats
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar dados
+        env:
+          GC_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN || secrets.GOAT_COUNTER_TOKEN || secrets.GOATCOUNTER_API_TOKEN || secrets.GOATCOUNTER }}
+          GC_API: https://marcvs.goatcounter.com/api/v0
+        run: |
+          set -u
+          mkdir -p /tmp/out
+          if [ -z "${GC_TOKEN:-}" ]; then echo "secret não encontrado" > /tmp/out/ERRO.txt; exit 0; fi
+          now=$(date -u +%Y-%m-%dT%H:00:00Z)
+          d30=$(date -u -d '30 days ago' +%Y-%m-%dT00:00:00Z)
+          d90=$(date -u -d '90 days ago' +%Y-%m-%dT00:00:00Z)
+          all=2020-01-01T00:00:00Z
+          get() { # nome caminho
+            curl -sS -w '\n%{http_code}\n' -H "Authorization: Bearer $GC_TOKEN" -H 'Content-Type: application/json' "$GC_API$2" > "/tmp/out/$1.raw" || true
+            code=$(tail -n1 "/tmp/out/$1.raw"); head -n -1 "/tmp/out/$1.raw" > "/tmp/out/$1.json"; rm "/tmp/out/$1.raw"
+            echo "$1 $code" >> /tmp/out/status.txt; sleep 1.2
+          }
+          get me "/me"
+          get sites "/sites"
+          for w in d30 d90 all; do
+            s=${!w}
+            get "total_$w" "/stats/total?start=$s&end=$now"
+            get "hits_$w" "/stats/hits?start=$s&end=$now&limit=100&daily=true"
+            for p in toprefs locations browsers systems sizes languages campaigns; do
+              get "${p}_$w" "/stats/$p?start=$s&end=$now&limit=50"
+            done
+          done
+          date -u +%FT%TZ > /tmp/out/fetched_at.txt
+      - name: Criptografar e gravar
+        run: |
+          set -e
+          cd /tmp && tar czf stats.tgz -C /tmp/out .
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:k.bin -in stats.tgz -out "$GITHUB_WORKSPACE/.github/goatcounter/stats.tgz.enc"
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/.github/goatcounter/stats-pub.pem" -pkeyopt rsa_padding_mode:oaep -in k.bin -out "$GITHUB_WORKSPACE/.github/goatcounter/stats.key.enc"
+          rm -f k.bin stats.tgz
+          cd "$GITHUB_WORKSPACE"
+          git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add .github/goatcounter/stats.tgz.enc .github/goatcounter/stats.key.enc
+          git commit -m "goatcounter: estatísticas $(date -u +%F)" && git push
