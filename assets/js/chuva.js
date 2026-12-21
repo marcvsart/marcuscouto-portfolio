@@ -51,10 +51,10 @@
     '    float cut = uTime - aTime.z; vSquare = 0.; vGlow = 0.; pos = aTarget; size = aShape.y; a = 0.; vColor = vec4(aColor.rgb, 1.);',
     '    if (aTime.y < .5) {',                               // caractere: cai, encaixa, espera o feixe
     '      float r = rnd(seed + floor(uTime * (age < .25 ? 16. : 2.5) + seed * 9.) * .37);',
-    '      vGlyph = aShape.z < .42 ? floor(r * ' + LIGHT.length + '.) : ' + LIGHT.length + '. + floor(r * ' + HEAVY.length + '.);',
-    '      if (age < 0.) { pos += uDir * uSpeed * .62 * age; a = smoothstep(-.5, -.05, age) * .8; vColor.rgb = mix(aColor.rgb, hot, smoothstep(-.12, 0., age)); }',
-    '      else { pos += uDir * 7. * sin(age * 26.) * exp(-age * 11.) + shake(aTarget, 1.); float f = exp(-age * 5.); a = mix(aShape.z, 1., f); vColor.rgb = mix(aColor.rgb, hot, f); }',
-    '      float near = smoothstep(-.1, 0., cut); a = mix(a, 1., near); vColor.rgb = mix(vColor.rgb, hot, near); size *= 1. + near * .5;',
+    '      vGlyph = aShape.z < .42 * aColor.a ? floor(r * ' + LIGHT.length + '.) : ' + LIGHT.length + '. + floor(r * ' + HEAVY.length + '.);',
+    '      if (age < 0.) { pos += uDir * uSpeed * .62 * age; a = smoothstep(-.5, -.05, age) * .8 * aColor.a; vColor.rgb = mix(aColor.rgb, hot, smoothstep(-.12, 0., age)); }',
+    '      else { pos += uDir * 7. * sin(age * 26.) * exp(-age * 11.) + shake(aTarget, 1.); float f = exp(-age * 5.); a = mix(aShape.z, aColor.a, f); vColor.rgb = mix(aColor.rgb, hot, f); }',
+    '      float near = smoothstep(-.1, 0., cut); a = mix(a, aColor.a, near); vColor.rgb = mix(vColor.rgb, hot, near); size *= 1. + near * .5;',
     '      a *= 1. - smoothstep(0., .1, cut);',
     '    } else if (aTime.y < 1.5) {',                       // pixel: nasce do caractere quando o feixe passa
     '      if (cut > 0.) {',
@@ -238,22 +238,23 @@
       var left = box.left, top = box.top + scrollY, k = box.width / N, cell = k * B, i, j;
       c.width = c.height = S;
       var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, S, S);
-      var d = x.getImageData(0, 0, S, S).data, lit = new Float32Array(M * M);
+      var d = x.getImageData(0, 0, S, S).data, lit = new Float32Array(M * M), soft = new Float32Array(M * M);
       var FALL = 1.05, HOLD = .4, SWEEP = 1, rain = t + .45, beam = rain + FALL + HOLD; // tempos do retrato, em segundos
       for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
         var o = (j * CELL * S + i * CELL) * 4;
-        if (d[o + 3] < 128) continue;
+        if (d[o + 3] < 8) continue; // as bordas em degradê vêm da transparência do PNG
         var ci = i / B | 0, cj = j / B | 0;
-        lit[cj * M + ci]++;
+        lit[cj * M + ci]++; soft[cj * M + ci] += d[o + 3] / 255;
         push(face, left + (i + .33) * k, top + (j + .33) * k, left + (ci + .5) * cell, top + (cj + .5) * cell,
-          0, 0, beam + j / N * SWEEP + Math.random() * .05, [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255], .9, k * .67, 1, 0, 0, 1);
+          0, 0, beam + j / N * SWEEP + Math.random() * .05, [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255], .9 * d[o + 3] / 255, k * .67, 1, 0, 0, 1);
       }
       for (j = 0; j < M; j++) for (i = 0; i < M; i++) {
         var density = lit[j * M + i] / (B * B);
-        if (density < .08) continue;
+        if (density < .04) continue;
+        var fade = soft[j * M + i] / lit[j * M + i];
         var cx = left + (i + .5) * cell, cy = top + (j + .5) * cell;
         push(face, cx, cy, cx, cy, rain + (1 - j / M) * FALL * .72 + Math.pow(Math.random(), 1.6) * FALL * .28, 0,
-          beam + (j + .5) / M * SWEEP, ACCENT, 1, 1, cell * 1.45, .14 + .86 * Math.min(1, Math.max(0, (density - .1) / .6)), 0, 0, 0);
+          beam + (j + .5) / M * SWEEP, ACCENT, fade, 1, cell * 1.45, (.14 + .86 * Math.min(1, Math.max(0, (density - .1) / .6))) * fade, 0, 0, 0);
       }
       for (i = 0; i <= 90; i++) push(face, left + box.width * (i / 90 * 1.12 - .06), 0, top, top + box.width, beam, 0, SWEEP, ACCENT, .5, 1, Math.max(5, cell * .8), 0, 0, 2);
       // Quatro estrelas grandes batem no retrato enquanto ele se empilha.

@@ -50,7 +50,8 @@ assets/img/agi/           capa e telas do jogo AGI: Robots Awake (as mesmas do i
 
 data/numeros.json         números das páginas
 
-assets/img/retrato.png    retrato em pixel da home (azul fantasma sobre fundo transparente, 600×600)
+assets/img/retrato-degrade.png   retrato em pixel da home (600×600), com ombros e base dissolvidos no fundo pela transparência; as animações seguem esse degradê
+assets/img/retrato.png    original do retrato, sem o degradê
 data/filmes.txt           estante de filmes
 data/pinturas.txt         pinturas
 data/som.json             discografia

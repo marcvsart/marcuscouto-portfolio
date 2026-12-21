@@ -58,13 +58,14 @@
     var parts = [], n = SIZE / CELL;
     for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
       var k = (j * CELL * SIZE + i * CELL) * 4;
-      if (data[k + 3] < 128) continue;
+      if (data[k + 3] < 8) continue;
       var di = ((i + GRID / 2) % GRID) - GRID / 2, dj = ((j + GRID / 2) % GRID) - GRID / 2;
       var onX = Math.abs(di) < Math.abs(dj) || (Math.abs(di) === Math.abs(dj) && (i + j) % 2);
       parts.push({
         x: i * CELL, y: j * CELL,
         gx: (onX ? i - di : i) * CELL, gy: (onX ? j : j - dj) * CELL,
         hi: data[k] > 200, // pixels claros do glitch original
+        a: data[k + 3] / 255, // bordas em degradê: a transparência vem do PNG
         d: 0, s: Math.random() * 6.283
       });
     }
@@ -97,7 +98,7 @@
           var e = ease(local), mid = Math.sin(local * Math.PI);
           var x = p.x + (p.gx - p.x) * e + Math.cos(p.s) * mid * 14;
           var y = p.y + (p.gy - p.y) * e + Math.sin(p.s) * mid * 14;
-          ctx.globalAlpha = 1 - e * 0.5;
+          ctx.globalAlpha = (1 - e * 0.5) * p.a;
           ctx.fillRect(x | 0, y | 0, DOT, DOT);
         }
       }
