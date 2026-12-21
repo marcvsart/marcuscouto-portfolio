@@ -91,11 +91,11 @@ Todos os pares de texto e fundo passam de 6,9:1 (AA exige 4,5:1).
 
 ### Chuva de código (home)
 
-Cada estrela é uma fila de caracteres que cai na diagonal e se parte nos pixels de uma peça: uma por item do cabeçalho, uma por palavra do título e cerca de vinte no retrato. Dura cerca de 4s. Depois vira garoa: uma estrela fraca a cada 2–5s, atrás do texto.
+Cada estrela é uma fila de caracteres que cai na diagonal e se parte nos pixels de uma peça: uma por item do cabeçalho e uma por palavra do título. O retrato se forma em dois tempos: a chuva empilha caracteres até o rosto aparecer escrito em código (um caractere para cada 5 × 5 pixels), e um feixe desce trocando cada caractere pelos seus pixels. Dura cerca de 4,5s. Depois vira garoa: uma estrela fraca a cada 2–5s, atrás do texto.
 
 - **Quando roda:** na primeira visita da sessão e ao recarregar. Quem volta à home por um link interno vê a abertura curta (`abertura.js`), sem esperar de novo.
 - **Clique ou tecla:** acelera até o fim.
-- **Ajustes:** velocidade, inclinação, cauda e intervalo da garoa ficam no início de `assets/js/chuva.js`.
+- **Ajustes:** velocidade, inclinação, cauda e intervalo da garoa ficam no início de `assets/js/chuva.js`; os tempos do retrato (`FALL`, `HOLD`, `SWEEP`), na função `build`.
 - **Sem WebGL ou com "reduzir movimento":** a chuva não roda e o conteúdo aparece normalmente. O script curto no `<head>` das duas homes esconde as peças antes da primeira pintura e as devolve em 4s se nada começar.
 
 ### Sigilos e estratos

@@ -1,5 +1,7 @@
 // Chuva de estrelas de código, na home. Cada estrela é uma fila de caracteres que cai
-// na diagonal; ao bater, se parte nos pixels do cabeçalho, do título e do retrato.
+// na diagonal; ao bater, se parte nos pixels do cabeçalho e do título. O retrato se forma em
+// dois tempos: a chuva empilha caracteres até o rosto aparecer escrito em código, e um feixe
+// desce pela imagem trocando cada caractere pelos seus pixels.
 // Depois da abertura vira garoa: uma estrela fraca de vez em quando, atrás do texto.
 //
 // A classe .chuva entra no <html> por um script curto no <head> de cada home, que esconde
@@ -11,7 +13,7 @@
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.remove('chuva'); return; }
 
   // ---- ajustes -----------------------------------------------------------
-  var GLYPHS = '01{}[]<>/\\;:=+*#$%&_|~^?!ABCDEFXYZ';
+  var LIGHT = '~^:;=+/\\|<>!?_', HEAVY = '01{}[]*#$%&ABCDEFXYZ', GLYPHS = LIGHT + HEAVY; // finos e cheios: no retrato, sombra e luz
   var SLOPE = -0.42;       // inclinação da queda (0 = vertical)
   var SPEED = 1500;        // px por segundo
   var TRAIL = 26;          // caracteres por cauda
@@ -30,14 +32,43 @@
   var VERT = [
     'attribute vec2 aTarget; attribute vec2 aImpact; attribute vec4 aTime;', // aTime: chegada, posição na cauda, visível na cauda, sorteio
     'attribute vec4 aColor; attribute vec4 aShape;', // aShape: lado do pixel, corpo do caractere, estilhaça em caractere, fica no lugar
-    'uniform vec2 uView; uniform float uDpr, uTime, uScroll, uFade; uniform vec2 uDir; uniform float uSpeed; uniform vec3 uHits[8];',
+    'uniform vec2 uView; uniform float uDpr, uTime, uScroll, uFade; uniform vec2 uDir; uniform float uSpeed; uniform vec3 uHits[8]; uniform float uFace;',
     'varying vec4 vColor; varying float vGlyph, vSquare, vGlow;',
     'float rnd(float n) { return fract(sin(n * 127.1) * 43758.5453); }',
+    'vec2 shake(vec2 at, float k) {',                       // cada batida sacode o que já se formou por perto
+    '  vec2 s = vec2(0.);',
+    '  for (int i = 0; i < 8; i++) {',
+    '    float dt = uTime - uHits[i].z; vec2 d = at - uHits[i].xy; float l = length(d) + 1.;',
+    '    if (dt > 0. && dt < .5) s += d / l * k * 9. * exp(-dt * 8.) * exp(-l / 90.) * cos(dt * 34.);',
+    '  }',
+    '  return s;',
+    '}',
     'void main() {',
     '  float age = uTime - aTime.x, seed = aTime.w; vec2 pos; float size, a;',
     '  vec3 hot = vec3(.93, .97, 1.);',
     '  vGlyph = floor(rnd(seed + floor(uTime * 14. + seed * 9.) * .37) * ' + GLYPHS.length + '.);',
-    '  if (age < 0.) {',                                     // caindo
+    '  if (uFace > .5) {',                                   // retrato: aTime = chegada, tipo, passagem do feixe, sorteio
+    '    float cut = uTime - aTime.z; vSquare = 0.; vGlow = 0.; pos = aTarget; size = aShape.y; a = 0.; vColor = vec4(aColor.rgb, 1.);',
+    '    if (aTime.y < .5) {',                               // caractere: cai, encaixa, espera o feixe
+    '      float r = rnd(seed + floor(uTime * (age < .25 ? 16. : 2.5) + seed * 9.) * .37);',
+    '      vGlyph = aShape.z < .42 ? floor(r * ' + LIGHT.length + '.) : ' + LIGHT.length + '. + floor(r * ' + HEAVY.length + '.);',
+    '      if (age < 0.) { pos += uDir * uSpeed * .62 * age; a = smoothstep(-.5, -.05, age) * .8; vColor.rgb = mix(aColor.rgb, hot, smoothstep(-.12, 0., age)); }',
+    '      else { pos += uDir * 7. * sin(age * 26.) * exp(-age * 11.) + shake(aTarget, 1.); float f = exp(-age * 5.); a = mix(aShape.z, 1., f); vColor.rgb = mix(aColor.rgb, hot, f); }',
+    '      float near = smoothstep(-.1, 0., cut); a = mix(a, 1., near); vColor.rgb = mix(vColor.rgb, hot, near); size *= 1. + near * .5;',
+    '      a *= 1. - smoothstep(0., .1, cut);',
+    '    } else if (aTime.y < 1.5) {',                       // pixel: nasce do caractere quando o feixe passa
+    '      if (cut > 0.) {',
+    '        float p = clamp(cut / .5, 0., 1.), e = 1. - pow(1. - p, 3.), ang = seed * 6.2831;',
+    '        pos = mix(aImpact, aTarget, e) + vec2(cos(ang), sin(ang) - .9) * (5. + 26. * rnd(seed + 3.) * rnd(seed + 7.)) * sin(p * 3.14159) * (1. - p);',
+    '        vSquare = 1.; size = aShape.x; a = aColor.a; age = cut * 1.9; vColor.rgb = mix(hot, aColor.rgb, smoothstep(.05, .5, cut));',
+    '      }',
+    '    } else {',                                          // feixe: uma linha de luz de cima a baixo
+    '      float p = (uTime - aTime.x) / aTime.z;',
+    '      pos.y = mix(aImpact.x, aImpact.y, p); vGlow = 1.;',
+    '      a = aColor.a * smoothstep(0., .06, p) * (1. - smoothstep(.94, 1., p)) * (.6 + .4 * rnd(seed + floor(uTime * 30.)));',
+    '      vColor.rgb = hot;',
+    '    }',
+    '  } else if (age < 0.) {',                              // caindo
     '    pos = aImpact + uDir * uSpeed * age;',
     '    pos.x += (rnd(seed) - .5) * aTime.y * 14.;',
     '    float head = 1. - aTime.y;',
@@ -48,10 +79,7 @@
     '    float p = clamp(age / ' + BURST.toFixed(2) + ', 0., 1.), e = 1. - pow(1. - p, 4.);',
     '    float ang = seed * 6.2831, r = (22. + 75. * rnd(seed + 3.)) * sin(p * 3.14159) * (1. - p);',
     '    pos = mix(aImpact, aTarget, e) + vec2(cos(ang), sin(ang) - .35) * r;',
-    '    for (int i = 0; i < 8; i++) {',                     // cada batida sacode o que já se formou por perto
-    '      float dt = uTime - uHits[i].z; vec2 d = aTarget - uHits[i].xy; float l = length(d) + 1.;',
-    '      if (dt > 0. && dt < .5) pos += d / l * p * 9. * exp(-dt * 8.) * exp(-l / 90.) * cos(dt * 34.);',
-    '    }',
+    '    pos += shake(aTarget, p);',
     '    float g = aShape.z * (1. - smoothstep(.35, .62, p));',
     '    size = max(aShape.x, aShape.y * .9 * g); vSquare = g > .02 ? 0. : 1.;',
     '    vColor = vec4(mix(mix(hot, vec3(.45, .68, 1.), step(.4, rnd(seed + 5.)) * smoothstep(0., .18, age)), aColor.rgb, smoothstep(.45, .95, age)), 1.);',
@@ -88,7 +116,7 @@
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { root.classList.remove('chuva'); return; }
   gl.useProgram(prog);
   var U = {};
-  ['uView', 'uDpr', 'uTime', 'uScroll', 'uFade', 'uDir', 'uSpeed', 'uHits', 'uAtlas'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uView', 'uDpr', 'uTime', 'uScroll', 'uFade', 'uDir', 'uSpeed', 'uHits', 'uAtlas', 'uFace'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
   var ATTRS = [['aTarget', 2], ['aImpact', 2], ['aTime', 4], ['aColor', 4], ['aShape', 4]].map(function (a) {
     var loc = gl.getAttribLocation(prog, a[0]); gl.enableVertexAttribArray(loc); return [loc, a[1]];
   });
@@ -117,8 +145,8 @@
 
   // ---- camadas de partículas ----------------------------------------------
   function layer() { return { buffer: gl.createBuffer(), data: [], count: 0, until: 0 }; }
-  function push(l, tx, ty, ix, iy, at, slot, seen, color, alpha, dot, body, shatter, stays) {
-    l.data.push(tx, ty, ix, iy, at + slot * GAP, slot / TRAIL, seen, Math.random(), color[0], color[1], color[2], alpha, dot, body, shatter, stays);
+  function push(l, tx, ty, ix, iy, at, slot, seen, color, alpha, dot, body, shatter, stays, kind) {
+    l.data.push(tx, ty, ix, iy, at + slot * GAP, kind === undefined ? slot / TRAIL : kind, seen, Math.random(), color[0], color[1], color[2], alpha, dot, body, shatter, stays);
   }
   function upload(l) {
     gl.bindBuffer(gl.ARRAY_BUFFER, l.buffer);
@@ -185,7 +213,7 @@
     l.until = Math.max(l.until, at + TRAIL * GAP + BURST);
   }
 
-  function build(l, now) {
+  function build(l, face, now) {
     var dprStep = 1 / Math.min(devicePixelRatio || 1, 2), t = now + .6;
     // 1. cabeçalho: uma estrela por item
     var items = document.querySelectorAll('.site-header .brand, .site-nav a, .lang');
@@ -203,23 +231,40 @@
         star(l, pixels(c, tw.font, step), titleEnd, step, 19, tw.color, 1);
       });
     }
-    // 3. retrato: em blocos, dos ombros para o alto da cabeça
+    // 3. retrato: um caractere para cada bloco de 5 × 5 pixels, e depois os próprios pixels
     var img = document.querySelector('.portrait');
     if (img) {
-      var S = 600, CELL = 3, N = S / CELL, B = 40, c = document.createElement('canvas'), box = img.getBoundingClientRect(), k = box.width / N;
+      var S = 600, CELL = 3, N = S / CELL, B = 5, M = N / B, c = document.createElement('canvas'), box = img.getBoundingClientRect();
+      var left = box.left, top = box.top + scrollY, k = box.width / N, cell = k * B, i, j;
       c.width = c.height = S;
       var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, S, S);
-      var d = x.getImageData(0, 0, S, S).data, blocks = {};
-      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var d = x.getImageData(0, 0, S, S).data, lit = new Float32Array(M * M);
+      var FALL = 1.05, HOLD = .4, SWEEP = 1, rain = t + .45, beam = rain + FALL + HOLD; // tempos do retrato, em segundos
+      for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
         var o = (j * CELL * S + i * CELL) * 4;
         if (d[o + 3] < 128) continue;
-        var key = (j / B | 0) * 5 + (i / B | 0);
-        (blocks[key] = blocks[key] || []).push([box.left + (i + .33) * k, box.top + scrollY + (j + .33) * k, 1, [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255]]);
+        var ci = i / B | 0, cj = j / B | 0;
+        lit[cj * M + ci]++;
+        push(face, left + (i + .33) * k, top + (j + .33) * k, left + (ci + .5) * cell, top + (cj + .5) * cell,
+          0, 0, beam + j / N * SWEEP + Math.random() * .05, [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255], .9, k * .67, 1, 0, 0, 1);
       }
-      Object.keys(blocks).map(Number)
-        .sort(function (a, b) { return (b / 5 | 0) - (a / 5 | 0) || Math.random() - .5; })
-        .forEach(function (key, n) { star(l, blocks[key], t + .55 + n * .085 + Math.random() * .05, k * .67, 17, ACCENT, .9); });
+      for (j = 0; j < M; j++) for (i = 0; i < M; i++) {
+        var density = lit[j * M + i] / (B * B);
+        if (density < .08) continue;
+        var cx = left + (i + .5) * cell, cy = top + (j + .5) * cell;
+        push(face, cx, cy, cx, cy, rain + (1 - j / M) * FALL * .72 + Math.pow(Math.random(), 1.6) * FALL * .28, 0,
+          beam + (j + .5) / M * SWEEP, ACCENT, 1, 1, cell * 1.45, .14 + .86 * Math.min(1, Math.max(0, (density - .1) / .6)), 0, 0, 0);
+      }
+      for (i = 0; i <= 90; i++) push(face, left + box.width * (i / 90 * 1.12 - .06), 0, top, top + box.width, beam, 0, SWEEP, ACCENT, .5, 1, Math.max(5, cell * .8), 0, 0, 2);
+      // Quatro estrelas grandes batem no retrato enquanto ele se empilha.
+      [[.25, .9, .2], [.8, .88, .42], [.38, .55, .68], [.55, .2, .98]].forEach(function (h) {
+        var hx = left + h[0] * box.width, hy = top + h[1] * box.width, at = rain + h[2];
+        for (var q = 0; q < TRAIL; q++) push(l, hx, hy, hx, hy, at, q, 1, ACCENT, 1, 1, 17, 0, 0);
+        hits.push([hx, hy, at]);
+      });
+      l.until = Math.max(l.until, beam + SWEEP + .6);
     }
+    upload(face);
     hits.sort(function (a, b) { return a[2] - b[2]; });
     upload(l);
     return titleEnd;
@@ -234,12 +279,12 @@
     gl.uniform2f(U.uView, innerWidth, innerHeight); gl.uniform1f(U.uDpr, dpr);
   }
   var hitData = new Float32Array(24);
-  function draw(l, time, fade) {
+  function draw(l, time, fade, face) {
     if (!l.count || time > l.until && fade <= 0) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, l.buffer);
     var off = 0;
     ATTRS.forEach(function (a) { gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, FLOATS * 4, off); off += a[1] * 4; });
-    gl.uniform1f(U.uFade, fade);
+    gl.uniform1f(U.uFade, fade); gl.uniform1f(U.uFace, face ? 1 : 0);
     gl.drawArrays(gl.POINTS, 0, l.count);
   }
   function clear(time) {
@@ -260,7 +305,7 @@
 
   // ---- abertura ---------------------------------------------------------------
   function open() {
-    var back = layer(), front = layer(), clock = 0, last = null, rate = 1, ready = false, leadAt = 0, end = Infinity, over = false;
+    var back = layer(), front = layer(), face = layer(), clock = 0, last = null, rate = 1, ready = false, leadAt = 0, end = Infinity, over = false;
     var began = performance.now();
     root.classList.add('chuva-ativa');
     for (var i = 0; i < Math.min(150, 40 + innerWidth / 14); i++) {
@@ -277,7 +322,7 @@
     ]).catch(function () {});
     Promise.race([assets, new Promise(function (ok) { setTimeout(ok, 1800); })]).then(function () {
       if (over || lost) return;
-      try { atlas(); leadAt = build(front, clock); end = front.until + .1; } catch (e) { finish(); return; }
+      try { atlas(); leadAt = build(front, face, clock); end = face.until = front.until + .1; } catch (e) { finish(); return; }
       ready = true;
     });
 
@@ -298,9 +343,9 @@
       if (ready && !over && clock > leadAt) root.classList.add('chuva-texto');
       if (clock >= end || now - began > 11000) finish();
       var fade = over ? Math.max(0, 1 - (clock - end) / .35) : 1;
-      clear(clock); draw(back, clock, 1); draw(front, clock, fade);
+      clear(clock); draw(back, clock, 1); draw(front, clock, fade); draw(face, clock, fade, true);
       if (over && fade <= 0 && clock > back.until) {
-        gl.deleteBuffer(back.buffer); gl.deleteBuffer(front.buffer); hits = [];
+        gl.deleteBuffer(back.buffer); gl.deleteBuffer(front.buffer); gl.deleteBuffer(face.buffer); hits = [];
         return drizzle();
       }
       requestAnimationFrame(frame);
