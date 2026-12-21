@@ -10,6 +10,7 @@ Portfólio unificado de Marcus Couto (marcvs). Site estático no GitHub Pages: s
 /projetos/prensa-automata/      projetos/prensa-automata/index.html
 /projetos/zombiebasilisk/       projetos/zombiebasilisk/index.html
 /projetos/agi/                  projetos/agi/index.html  (jogo AGI: Robots Awake)
+/agi/                           agi/index.html  (o jogo em si; gerado no repositório marcvsart/agi-robots-awake, não editar aqui)
 /projetos/uol/                  projetos/uol/index.html
 /projetos/elogroup/             projetos/elogroup/index.html
 /projetos/yahoo-finance/        projetos/yahoo-finance/index.html
