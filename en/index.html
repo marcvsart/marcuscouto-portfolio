@@ -28,6 +28,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=IBM+Plex+Mono:wght@300;400;500&family=Workbench:BLED,SCAN@0..100,-53..100&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
+<script>
+// Chuva de código: na primeira visita da sessão (ou ao recarregar), esconde as peças antes da primeira pintura.
+(function (r) {
+  try {
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type, seen = sessionStorage.getItem('chuva');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || nav === 'back_forward' || (seen && nav !== 'reload')) return;
+    sessionStorage.setItem('chuva', '1');
+  } catch (e) { return; }
+  r.classList.add('chuva');
+  setTimeout(function () { if (!r.classList.contains('chuva-ativa')) r.classList.remove('chuva'); }, 4000);
+})(document.documentElement);
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -122,6 +134,7 @@
 </div>
 <script src="/assets/js/ambient.js" defer></script>
 <script src="/assets/js/numeros.js" defer></script>
+<script src="/assets/js/chuva.js" defer></script>
 <script src="/assets/js/abertura.js" defer></script>
 
 <script data-goatcounter="https://marcvs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

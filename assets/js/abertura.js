@@ -1,9 +1,14 @@
 // Abertura da home: o retrato se decompõe numa grade de coordenadas e se recompõe,
 // sem parar, e o título se decifra ao carregar e depois ganha um glitch leve.
+// Quando a chuva de código está em cena (chuva.js), é ela que forma o título e o retrato;
+// este arquivo só entra depois, no evento "chuva:fim".
 // Com "reduzir movimento" ativado, nada disso roda: ficam a imagem e o texto parados.
 (function () {
   'use strict';
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var rain = document.documentElement.classList.contains('chuva');
+  function afterRain(fn) { document.addEventListener('chuva:fim', fn, { once: true }); }
 
   // ---- título: decifra da esquerda para a direita ------------------------
   var title = document.querySelector('.intro .phrase');
@@ -11,8 +16,13 @@
     var finalText = title.textContent;
     var POOL = 'abcdefghijklmnopqrstuvwxyz0123456789#/<>';
     var t0 = null, DUR = 1100;
-    title.setAttribute('aria-label', finalText);
-    (function step(now) {
+    // Um glitch leve de tempos em tempos (o mesmo da marca).
+    var again = function () {
+      setTimeout(function () { if (window.siteGlitch && !document.hidden) window.siteGlitch(title); again(); }, (5 + Math.random() * 6) * 1000);
+    };
+    if (rain) afterRain(function () { if (window.siteGlitch) window.siteGlitch(title); again(); });
+    else title.setAttribute('aria-label', finalText);
+    if (!rain) (function step(now) {
       if (t0 === null) t0 = now;
       var p = Math.min(1, (now - t0) / DUR), out = '';
       for (var i = 0; i < finalText.length; i++) {
@@ -27,10 +37,7 @@
       if (p < 1) return requestAnimationFrame(step);
       title.textContent = finalText;
       title.setAttribute('data-text', finalText);
-      // Depois de decifrado, um glitch leve de tempos em tempos (o mesmo da marca).
-      (function again() {
-        setTimeout(function () { if (window.siteGlitch && !document.hidden) window.siteGlitch(title); again(); }, (5 + Math.random() * 6) * 1000);
-      })();
+      again();
     })(performance.now());
   }
 
@@ -124,10 +131,12 @@
 
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(canvas);
 
-    // Ao carregar, o rosto se monta a partir da grade.
+    // Com a chuva, o rosto já chega montado. Sem ela, se monta a partir da grade.
+    if (rain) { draw(0, true); setTimeout(loop, 2400); return; }
     wave();
     run(1, 0, 2200, function () { setTimeout(loop, 2400); });
   }
 
-  if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start, { once: true });
+  function load() { if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start, { once: true }); }
+  if (rain && document.documentElement.classList.contains('chuva')) afterRain(load); else load();
 })();

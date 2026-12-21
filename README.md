@@ -40,7 +40,8 @@ assets/js/pinturas.js     bolas e visualizador das pinturas
 assets/js/som.js          discografia
 assets/js/arte.js         glitch pleno e scramble (Arte e Som)
 assets/js/contato.js      envio do formulário de contato (Web3Forms)
-assets/js/abertura.js     abertura da home: o título se decifra e ganha um glitch leve a cada 5–11s; o retrato se decompõe numa grade de coordenadas e se recompõe, em ciclo contínuo
+assets/js/chuva.js        abertura da home: chuva de estrelas de código que forma cabeçalho, título e retrato (WebGL)
+assets/js/abertura.js     depois da chuva, ou no lugar dela: o título se decifra e ganha um glitch leve a cada 5–11s; o retrato se decompõe numa grade de coordenadas e se recompõe, em ciclo contínuo
 
 assets/img/filmes/        frames da estante
 assets/img/pinturas/      pinturas em WebP e AVIF (os originais ficam fora do site)
@@ -87,6 +88,15 @@ Todos os pares de texto e fundo passam de 6,9:1 (AA exige 4,5:1).
 - Glitch dosado (fora de Arte): 3 fatias, 3–4px, 0,24s, mais uma fatia em `--accent` defasada. Na marca, dispara ao carregar, a cada 20–40s e no hover. Nos títulos com `data-glitch="hover"`, só no hover.
 - Arte e Som: glitch pleno do marcvs.art e scramble nos elementos com `data-node`.
 - Com "reduzir movimento" ativado no sistema, todos os efeitos ficam desligados.
+
+### Chuva de código (home)
+
+Cada estrela é uma fila de caracteres que cai na diagonal e se parte nos pixels de uma peça: uma por item do cabeçalho, uma por palavra do título e cerca de vinte no retrato. Dura cerca de 4s. Depois vira garoa: uma estrela fraca a cada 2–5s, atrás do texto.
+
+- **Quando roda:** na primeira visita da sessão e ao recarregar. Quem volta à home por um link interno vê a abertura curta (`abertura.js`), sem esperar de novo.
+- **Clique ou tecla:** acelera até o fim.
+- **Ajustes:** velocidade, inclinação, cauda e intervalo da garoa ficam no início de `assets/js/chuva.js`.
+- **Sem WebGL ou com "reduzir movimento":** a chuva não roda e o conteúdo aparece normalmente. O script curto no `<head>` das duas homes esconde as peças antes da primeira pintura e as devolve em 4s se nada começar.
 
 ### Sigilos e estratos
 
