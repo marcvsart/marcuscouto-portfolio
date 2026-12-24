@@ -46,7 +46,7 @@ assets/js/abertura.js     depois da chuva, ou no lugar dela: o título se decifr
 assets/img/filmes/        frames da estante
 assets/img/pinturas/      pinturas em WebP e AVIF (os originais ficam fora do site)
 assets/img/og/            imagens de compartilhamento 1200×630, uma por página principal
-assets/img/agi/           capa e telas do jogo AGI: Robots Awake (as mesmas do itch.io)
+assets/img/agi/           título e telas da versão nova do AGI: Robots Awake (a de /agi/), tiradas com o palco do trailer no repositório agi-robots-awake
 
 data/numeros.json         números das páginas
 
